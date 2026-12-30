@@ -61,6 +61,18 @@ assert selected['A3'].value == '002' and selected['B3'].value in (None, '')
 assert selected.max_column == 2
 
 from datetime import date
+
+# Check the serialized workbook with a reader independent of the writer.
+centuries = load_workbook(render({
+    'types': {'day':'date'},
+    'groups': [{'day':d} for d in ('1900-02-28','1900-03-01','2000-02-29','2100-03-01')]
+})).active
+days = [centuries.cell(i,1) for i in range(2,6)]
+assert [cell.value for cell in days] == [
+    date(1900,2,28), date(1900,3,1), date(2000,2,29), date(2100,3,1)]
+assert all(cell.data_type == 'd' for cell in days)
+assert (days[1].value - days[0].value).days == 1
+
 typed_book = load_workbook(render({'types': {'day': 'date', 'paid':'boolean'}, 'groups': [
     {'day':'2024-02-29', 'paid':False}, {'day':None, 'paid':True}]}))
 typed_sheet = typed_book.active

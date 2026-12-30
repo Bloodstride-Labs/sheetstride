@@ -42,6 +42,13 @@ assert.ok(run({groups:rows,types:{number:'text'}}).length>100)
   assert.throws(()=>run({...input,fields:[{key:'id',label:'0'}]}))
 }
 
+{
+  const dates=(...days)=>run({groups:days.map(day=>({day})),types:{day:'date'}})
+  assert.ok(dates('1900-02-28','2000-02-29').length>100)
+  for(const invalid of ['1900-02-29','2100-02-29'])
+    assert.throws(()=>dates('2000-02-29',invalid),/row 2, column day/)
+}
+
 for(const row of [{day:'2023-02-29',paid:true},{day:'2024-02-29',paid:'false'}])
   assert.throws(()=>run({groups:[row],types:{day:'date',paid:'boolean'}}),/row 1, column/)
 
