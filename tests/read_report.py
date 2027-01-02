@@ -42,6 +42,17 @@ assert book['Details'].tables['DataTable2'].ref == 'A1:A3'
 assert book['Details']['A2'].value == '123'
 assert book['Empty'].tables['DataTable3'].ref == 'A1:B1'
 
+identifiers = load_workbook(render({'sheets': [
+    {'name': 'Text', 'types': {'id': 'text'}, 'groups': [{'id': '12345', 'region': 'East'}]},
+    {'name': 'Integer', 'types': {'id': 'integer'}, 'groups': [{'region': 'West', 'id': '12345'}]}
+]}))
+text_sheet = identifiers['Text']
+integer_sheet = identifiers['Integer']
+assert next(text_sheet.values) == ('id', 'region')
+assert next(integer_sheet.values) == ('region', 'id')
+assert text_sheet['A2'].value == '12345' and text_sheet['A2'].data_type == 's'
+assert integer_sheet['B2'].value == 12345 and integer_sheet['B2'].data_type == 'n'
+
 split = load_workbook(render({
     'partition': {'by': 'team', 'rowsPerSheet': 2}, 'types': {'id': 'text'},
     'groups': [{'team': 'A/B', 'id': '123'}, {'id': '012', 'team': '007'},
